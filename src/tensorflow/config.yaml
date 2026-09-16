@@ -1,0 +1,31 @@
+######################### forward propogation ##########################
+input_shape_width : 512
+input_shape_height : 512
+Channal : 3
+### UNet ###########
+blocks : [[16, 16],[32, 32],[64, 64],[128, 128],[256, 256]]
+bottleneck : [512,512]
+
+########################## loss function ################################
+
+alpha : 0.25
+gamma : 2.0
+from_logits : True
+
+BCE_fac : 0.07
+BFC_fac : 0.02
+Dice_fac : 0.04
+BCE_Dice_fac : 0.09
+
+########################## optimizer data #################################
+learning_rate : 1e-4
+momentum : 0.6
+weight_decay : 0.001
+opt_loss : sparse_categorical_crossentropy
+metrics : ['accuracy']
+
+
+################################ full archtucture ###################
+epochs : 30
+Batch : 8
+classes : [background,necklace]
