@@ -1,8 +1,7 @@
 import tensorflow as tf
 from dataset_preprocess import load_dataset
 from FullArchiecture import architecture_flow
-from dependency import update_yaml
-default_data = update_yaml()
+from dependency import default_data
 from sklearn.metrics import average_precision_score
 import numpy as np
 from optimizer import optimiserse
