@@ -5,10 +5,10 @@ import tensorflow as tf
 import cv2
 import math
 
-from dependency import update_yaml
+from dependency import default_data
 
 
-default_data = update_yaml()
+
 
 
 def load_dataset(
