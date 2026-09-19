@@ -1,8 +1,7 @@
 import tensorflow as tf
 from dataset_preprocess import load_dataset
 from FullArchiecture import architecture_flow
-from dependency import update_yaml
-default_data = update_yaml()
+from dependency import default_data
 from sklearn.metrics import average_precision_score
 import numpy as np
 from optimizer import optimiserse
@@ -56,7 +55,7 @@ def train_model(path):
     dataset, class_len, total_batches = load_dataset(DATASET_DIR=path, SPLIT="train")
     print("NUM_CLASSES:", class_len)
     print("num_batches:", total_batches)
-    model = optimiserse(UNetModel(),opt="Adam")
+    model = optimiserse(UNetModel(),opt=default_data["optimizer"])
 
     for epoch in range(default_data["epochs"]):
         epoch_loss = 0.0
@@ -138,7 +137,7 @@ def train_model_2(Dataset_path:str = None, Save_Model : str = None ):
 
     model = optimiserse(
         UNetModel(),
-        opt="Adam"
+        opt=default_data["optimizer"]
     )
 
     for epoch in range(default_data["epochs"]):
