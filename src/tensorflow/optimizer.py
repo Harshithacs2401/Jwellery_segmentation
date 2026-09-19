@@ -1,12 +1,11 @@
 from typing import Any
 import tensorflow as tf
 from tensorflow.keras import optimizers
-from dependency import update_yaml
+from dependency import default_data
 import json
 
 
 def optimiserse(model:Any , opt:str = "Adam") -> Any:
-    default_data = update_yaml()
 
     if opt == "Adam":
         model.compile(
