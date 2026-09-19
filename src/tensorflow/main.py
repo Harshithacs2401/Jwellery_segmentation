@@ -3,7 +3,7 @@ import os
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 # from optimizer import optimiserse
 # from model_architecture import UNetModel
-from train_new import train_model_1,train_model_2
+from train import train_model_2
 
 
 # print("MODEL:", model)
