@@ -53,11 +53,11 @@ def fast_segmentation_map(y_true, y_pred, threshold=0.5):
 
 
 def train_model(path):
-    dataset, class_len, total_batches = load_dataset(DATASET_DIR=path)
+    dataset, class_len, total_batches = load_dataset(DATASET_DIR=path, SPLIT="train")
     print("NUM_CLASSES:", class_len)
     print("num_batches:", total_batches)
     model = optimiserse(UNetModel(),opt="Adam")
-    
+
     for epoch in range(default_data["epochs"]):
         epoch_loss = 0.0
         processed_batches = 0
@@ -122,4 +122,231 @@ def train_model(path):
             f"- mAP: {map_score:.4f}"
         )
 
+    return model
+
+
+
+def train_model_2(Dataset_path:str = None, Save_Model : str = None ):
+    
+    train_dataset, class_len, total_train_batches = load_dataset(DATASET_DIR=Dataset_path, SPLIT="train")
+    val_dataset, _, total_val_batches = load_dataset(DATASET_DIR=Dataset_path, SPLIT="valid")
+
+
+    print("NUM_CLASSES:", class_len)
+    print("TRAIN BATCHES:", total_train_batches)
+    print("VAL BATCHES:", total_val_batches)
+
+    model = optimiserse(
+        UNetModel(),
+        opt="Adam"
+    )
+
+    for epoch in range(default_data["epochs"]):
+
+        # =========================================================
+        # TRAINING
+        # =========================================================
+
+        epoch_train_loss = 0.0
+        processed_train_batches = 0
+
+        all_train_y_true = []
+        all_train_y_pred = []
+
+        train_progress = tqdm(
+            train_dataset,
+            total=total_train_batches,
+            desc=f"Epoch {epoch + 1}/{default_data['epochs']} [Train]",
+            unit="batch",
+            dynamic_ncols=True
+        )
+
+        for X_batch, Y_batch in train_progress:
+
+            Y_batch = Y_batch["mask"]
+            Y_batch = tf.cast(Y_batch, tf.float32)
+
+            # Training step
+            loss, y_pred = architecture_flow(
+                model,
+                X_batch,
+                Y_batch
+            )
+
+            epoch_train_loss += float(loss.numpy())
+            processed_train_batches += 1
+
+            all_train_y_true.append(Y_batch.numpy())
+            all_train_y_pred.append(y_pred.numpy())
+
+            train_progress.set_postfix(
+                loss=f"{float(loss.numpy()):.4f}"
+            )
+
+        if processed_train_batches == 0:
+            print("No training batches were processed.")
+            continue
+
+        epoch_train_loss /= processed_train_batches
+
+        # =========================================================
+        # TRAINING METRIC
+        # =========================================================
+
+        all_train_y_true = np.concatenate(
+            all_train_y_true,
+            axis=0
+        )
+
+        all_train_y_pred = np.concatenate(
+            all_train_y_pred,
+            axis=0
+        )
+
+        if (
+            all_train_y_true.ndim == 4
+            and all_train_y_true.shape[-1] == 1
+        ):
+            all_train_y_true = np.squeeze(
+                all_train_y_true,
+                axis=-1
+            )
+
+        if (
+            all_train_y_pred.ndim == 4
+            and all_train_y_pred.shape[-1] == 1
+        ):
+            all_train_y_pred = np.squeeze(
+                all_train_y_pred,
+                axis=-1
+            )
+
+        if all_train_y_true.shape != all_train_y_pred.shape:
+            raise ValueError(
+                f"Train shape mismatch: "
+                f"Y_TRUE={all_train_y_true.shape}, "
+                f"Y_PRED={all_train_y_pred.shape}"
+            )
+
+        train_y_true = (
+            all_train_y_true.reshape(-1) > 0.5
+        ).astype(np.uint8)
+
+        train_y_pred = (
+            all_train_y_pred.reshape(-1) > 0.5
+        ).astype(np.uint8)
+
+        train_map = fast_segmentation_map(
+            train_y_true,
+            train_y_pred
+        )
+
+        # =========================================================
+        # VALIDATION
+        # =========================================================
+
+        epoch_val_loss = 0.0
+        processed_val_batches = 0
+
+        all_val_y_true = []
+        all_val_y_pred = []
+
+        val_progress = tqdm(
+            val_dataset,
+            total=total_val_batches,
+            desc=f"Epoch {epoch + 1}/{default_data['epochs']} [Val]",
+            unit="batch",
+            dynamic_ncols=True
+        )
+
+        for X_batch, Y_batch in val_progress:
+
+            Y_batch = Y_batch["mask"]
+            Y_batch = tf.cast(Y_batch, tf.float32)
+
+            # IMPORTANT:
+            # This should perform forward pass + loss calculation
+            # WITHOUT optimizer/model weight updates.
+            val_loss, y_pred = architecture_flow(model,X_batch,Y_batch)
+
+            epoch_val_loss += float(val_loss.numpy())
+            processed_val_batches += 1
+
+            all_val_y_true.append(Y_batch.numpy())
+            all_val_y_pred.append(y_pred.numpy())
+
+            val_progress.set_postfix(
+                loss=f"{float(val_loss.numpy()):.4f}"
+            )
+
+        if processed_val_batches == 0:
+            print("No validation batches were processed.")
+            continue
+
+        epoch_val_loss /= processed_val_batches
+
+        # =========================================================
+        # VALIDATION METRIC
+        # =========================================================
+
+        all_val_y_true = np.concatenate(
+            all_val_y_true,
+            axis=0
+        )
+
+        all_val_y_pred = np.concatenate(
+            all_val_y_pred,
+            axis=0
+        )
+
+        if (
+            all_val_y_true.ndim == 4
+            and all_val_y_true.shape[-1] == 1
+        ):
+            all_val_y_true = np.squeeze(
+                all_val_y_true,
+                axis=-1
+            )
+
+        if (
+            all_val_y_pred.ndim == 4
+            and all_val_y_pred.shape[-1] == 1
+        ):
+            all_val_y_pred = np.squeeze(
+                all_val_y_pred,
+                axis=-1
+            )
+
+        if all_val_y_true.shape != all_val_y_pred.shape:
+            raise ValueError(
+                f"Validation shape mismatch: "
+                f"Y_TRUE={all_val_y_true.shape}, "
+                f"Y_PRED={all_val_y_pred.shape}"
+            )
+
+        val_y_true = (
+            all_val_y_true.reshape(-1) > 0.5
+        ).astype(np.uint8)
+
+        val_y_pred = (
+            all_val_y_pred.reshape(-1) > 0.5
+        ).astype(np.uint8)
+
+        val_map = fast_segmentation_map(
+            val_y_true,
+            val_y_pred
+        )
+
+        # =========================================================
+        # EPOCH RESULTS
+        # =========================================================
+
+        print(
+            f"\nEpoch {epoch + 1}/{default_data['epochs']} "
+            f"| Train Loss: {epoch_train_loss:.4f} "
+            f"| Train mAP: {train_map:.4f} "
+            f"| Val Loss: {epoch_val_loss:.4f} "
+            f"| Val mAP: {val_map:.4f}"
+        )
+    model.save(Save_Model)
     return model
