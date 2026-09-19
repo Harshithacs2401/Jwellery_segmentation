@@ -8,11 +8,17 @@ def update_y_values(y_true,y_pred):
     y_pred = tf.cast(y_pred, tf.float32)
     if y_true.shape.rank == 3:
         y_true = tf.expand_dims(y_true, axis=-1)
-    if y_pred.shape.rank == 4:
-        y_pred = tf.image.resize( y_pred,tf.shape(y_true)[1:3],method="bilinear")
+    if y_pred.shape[1:3] != y_true.shape[1:3]:
+        y_pred = tf.image.resize(
+            y_pred,
+            tf.shape(y_true)[1:3],
+            method="bilinear"
+        )
+    # if y_pred.shape.rank == 4:
+    #     y_pred = tf.image.resize( y_pred,tf.shape(y_true)[1:3],method="bilinear")
     return y_true,y_pred
 
-BCE_loss = BinaryCrossentropy( from_logits=True )
+BCE_loss = BinaryCrossentropy( from_logits=False )
 # BCE_loss = SparseCategoricalCrossentropy( from_logits=True )
 
 BFC_loss = BinaryFocalCrossentropy(apply_class_balancing = True ,
