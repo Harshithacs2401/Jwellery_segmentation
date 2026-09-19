@@ -1,7 +1,6 @@
 import tensorflow as tf
 from tensorflow.keras.losses import BinaryCrossentropy,BinaryFocalCrossentropy,SparseCategoricalCrossentropy
-from dependency import update_yaml
-default_data = update_yaml()
+from dependency import default_data
 
 def update_y_values(y_true,y_pred):
     y_true = tf.cast(y_true, tf.float32)
@@ -18,7 +17,7 @@ def update_y_values(y_true,y_pred):
     #     y_pred = tf.image.resize( y_pred,tf.shape(y_true)[1:3],method="bilinear")
     return y_true,y_pred
 
-BCE_loss = BinaryCrossentropy( from_logits=False )
+BCE_loss = BinaryCrossentropy( from_logits=default_data["from_logits"] )
 # BCE_loss = SparseCategoricalCrossentropy( from_logits=True )
 
 BFC_loss = BinaryFocalCrossentropy(apply_class_balancing = True ,
