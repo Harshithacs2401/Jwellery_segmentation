@@ -7,10 +7,11 @@ blocks : [[16, 16],[32, 32],[64, 64],[128, 128],[256, 256]]
 bottleneck : [512,512]
 
 ########################## loss function ################################
+optimizer : "SGD"
 
 alpha : 0.25
 gamma : 2.0
-from_logits : True
+from_logits : False
 
 BCE_fac : 0.4  
 BFC_fac : 0.2
@@ -27,7 +28,7 @@ metrics : ['accuracy']
 
 ################################ full archtucture ###################
 epochs : 30
-Batch : 8
+Batch : 4
 classes : [background,necklace]
 
 
