@@ -1,7 +1,6 @@
 import tensorflow as tf
 from tensorflow.keras.layers import Conv2D,InputLayer,UpSampling2D,MaxPooling2D
-from dependency import update_yaml
-default_data = update_yaml()
+from dependency import default_data
 
 class UNetModel(tf.keras.Model):
     def __init__(self):
