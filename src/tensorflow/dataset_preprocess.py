@@ -14,7 +14,8 @@ default_data = update_yaml()
 def load_dataset(
     DATASET_DIR: str = None,
     IMG_SIZE: tuple = None,
-    BATCH_SIZE: int = None
+    BATCH_SIZE: int = None,
+    SPLIT : str = None
 ):
     """
     Load COCO polygon segmentation dataset.
@@ -84,7 +85,7 @@ def load_dataset(
 
     TRAIN_DIR = os.path.join(
         DATASET_DIR,
-        "train"
+        SPLIT
     )
 
     ANNOTATION_FILE = os.path.join(
