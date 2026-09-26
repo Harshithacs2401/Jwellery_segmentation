@@ -347,5 +347,5 @@ def train_model_2(Dataset_path:str = None, Save_Model : str = None ):
             f"| Val Loss: {epoch_val_loss:.4f} "
             f"| Val mAP: {val_map:.4f}"
         )
-    model.save(Save_Model)
+    model.save(Save_Model, save_format="tf")
     return model
