@@ -29,7 +29,8 @@ def dice_loss(y_true, y_pred):
     smooth = 1e-6
 
     y_true = tf.cast(y_true, tf.float32)
-    y_pred = tf.sigmoid(y_pred)
+    # y_pred = tf.sigmoid(y_pred)
+    y_pred = tf.cast(y_pred, tf.float32)
 
     intersection = tf.reduce_sum(y_true * y_pred)
 
@@ -48,7 +49,7 @@ def loss_fn1(y_true :tf.Tensor ,y_pred : tf.Tensor ):
     toltal_loss = ((BCE_value * default_data["BCE_fac"]) + 
     (BFC_value * default_data["BFC_fac"]) +
     (Dice_value * default_data["Dice_fac"]) + 
-    ((BFC_value + Dice_value) * default_data["BCE_Dice_fac"]))
+    ((BFC_value + Dice_value) * default_data["BFC_Dice_fac"]))
     return toltal_loss
 
 
@@ -60,7 +61,7 @@ def loss_fn2(y_true :tf.Tensor ,y_pred : tf.Tensor ):
     toltal_loss = ((BCE_value * default_data["BCE_fac"]) + 
     (BFC_value * default_data["BFC_fac"]) +
     (Dice_value * default_data["Dice_fac"]) + 
-    ((BFC_value + Dice_value) * default_data["BCE_Dice_fac"]))
+    ((BFC_value + Dice_value) * default_data["BFC_Dice_fac"]))
     return toltal_loss
     
 
