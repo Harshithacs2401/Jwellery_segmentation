@@ -16,19 +16,19 @@ from_logits : False
 BCE_fac : 0.4  
 BFC_fac : 0.2
 Dice_fac : 0.3
-BCE_Dice_fac : 0.1
+BFC_Dice_fac : 0.1
 
 ########################## optimizer data #################################
 learning_rate : 1e-4
-momentum : 0.6
+momentum : 0.9
 weight_decay : 0.001
 opt_loss : sparse_categorical_crossentropy
 metrics : ['accuracy']
 
 
 ################################ full archtucture ###################
-epochs : 30
-Batch : 4
+epochs : 5
+Batch : 8
 classes : [background,necklace]
 
 
