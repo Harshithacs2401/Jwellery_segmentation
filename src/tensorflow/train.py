@@ -166,11 +166,7 @@ def train_model_2(Dataset_path:str = None, Save_Model : str = None ):
             Y_batch = tf.cast(Y_batch, tf.float32)
 
             # Training step
-            loss, y_pred = architecture_flow(
-                model,
-                X_batch,
-                Y_batch
-            )
+            loss, y_pred = architecture_flow(model,X_batch,Y_batch)
 
             epoch_train_loss += float(loss.numpy())
             processed_train_batches += 1
@@ -347,5 +343,6 @@ def train_model_2(Dataset_path:str = None, Save_Model : str = None ):
             f"| Val Loss: {epoch_val_loss:.4f} "
             f"| Val mAP: {val_map:.4f}"
         )
+    
     model.save(Save_Model, save_format="tf")
     return model
