@@ -15,11 +15,13 @@ def train_model(Dataset_path:str = None, Save_Model : str = None ):
     
     train_dataset, class_len, total_train_batches = load_dataset(DATASET_DIR=Dataset_path, SPLIT="train")
     val_dataset, _, total_val_batches = load_dataset(DATASET_DIR=Dataset_path, SPLIT="valid")
+    test_dataset, _, total_test_batches = load_dataset(DATASET_DIR=Dataset_path, SPLIT="test")
 
 
     print("NUM_CLASSES:", class_len)
     print("TRAIN BATCHES:", total_train_batches)
     print("VAL BATCHES:", total_val_batches)
+    print("TEST BATCHES:", total_test_batches)
 
     model = optimiserse(UNetModel(),opt=default_data["optimizer"])
 
@@ -144,6 +146,153 @@ def train_model(Dataset_path:str = None, Save_Model : str = None ):
               f"Recall: {float(recall):.3f}",
               f"F1: {float(f1):.3f}")
         print("\n")
+
+    test_loss = 0.0
+    processed_test_batches = 0
+
+    all_test_images = []
+    all_test_y_true = []
+    all_test_y_pred = []
+
+    test_progress = tqdm(
+        test_dataset,
+        total=total_test_batches,
+        desc="Testing",
+        unit="batch",
+        dynamic_ncols=True
+    )
+
+    for X_batch, Y_batch in test_progress:
+
+        Y_batch = Y_batch["mask"]
+        Y_batch = tf.cast(Y_batch, tf.float32)
+
+        # Add channel dimension if required
+        if len(Y_batch.shape) == 3:
+
+            Y_batch = tf.expand_dims(Y_batch,axis=-1)
+
+        y_pred = model(X_batch,training=False)
+        loss = loss_fn2(Y_batch,y_pred)
+        loss_value = float(loss.numpy())
+
+        test_loss += loss_value
+        processed_test_batches += 1
+        all_test_images.append(X_batch.numpy())
+        all_test_y_true.append(Y_batch.numpy())
+        all_test_y_pred.append(y_pred.numpy())
+        test_progress.set_postfix(loss=f"{loss_value:.4f}")
+
+    if processed_test_batches == 0:
+        print("No test batches were processed.")
+        return (model,train_loss_history,val_loss_history,None)
+
+    test_loss /= processed_test_batches
+
+    # Combine all test batches
+    test_images = np.concatenate(all_test_images, axis=0)
+    test_y_true = np.concatenate(all_test_y_true,axis=0)
+    test_y_pred = np.concatenate(all_test_y_pred,axis=0)
+    (test_dice,test_iou,test_precision,test_recall,test_f1) = calculate_segmentation_metrics(test_y_true,test_y_pred,threshold=0.5)
+
+    print("\n")
+    print("=" * 70)
+    print("FINAL TEST RESULTS")
+    print("=" * 70)
+
+    print(f"Test Loss      : {test_loss:.4f}")
+
+    print(f"Test Dice      : {float(test_dice):.4f}")
+    print(f"Test IoU:{float(test_iou):.4f}")
+    print(f"Test Precision : {float(test_precision):.4f}")
+    print(f"Test Recall: {float(test_recall):.4f}")
+    print(f"Test F1: {float(test_f1):.4f}")
+    print("=" * 70)
+
+
+    # if Save_Model is not None:
+
+    #     model.save(Save_Model)
+
+    #     print(f"\nModel saved to: {Save_Model}")
+
+    test_results = {
+        "loss": test_loss,
+        "dice": float(test_dice),
+        "iou": float(test_iou),
+        "precision": float(test_precision),
+        "recall": float(test_recall),
+        "f1": float(test_f1)
+    }
+
+    # print("test_results : ",test_results)
+
+    num_samples = min(10, len(test_y_true))
+
+    plt.figure(figsize=(16, num_samples * 4))
+
+    for i in range(num_samples):
+
+        # Get image
+        # Adjust this depending on your X_batch structure
+        image = test_images[i]
+
+        true_mask = test_y_true[i].squeeze()
+        pred_mask = test_y_pred[i].squeeze()
+
+        # Threshold prediction
+        pred_mask_binary = (pred_mask >= 0.5).astype(np.float32)
+
+        # -------------------------
+        # Input image
+        # -------------------------
+        plt.subplot(num_samples, 4, i * 4 + 1)
+        plt.imshow(image)
+        plt.title(f"Test Image {i + 1}")
+        plt.axis("off")
+
+        # -------------------------
+        # Ground truth
+        # -------------------------
+        plt.subplot(num_samples, 4, i * 4 + 2)
+        plt.imshow(true_mask, cmap="gray")
+        plt.title("Ground Truth")
+        plt.axis("off")
+
+        # -------------------------
+        # Prediction
+        # -------------------------
+        plt.subplot(num_samples, 4, i * 4 + 3)
+        plt.imshow(pred_mask_binary, cmap="gray")
+        plt.title("Prediction")
+        plt.axis("off")
+
+        # -------------------------
+        # Overlay
+        # -------------------------
+        plt.subplot(num_samples, 4, i * 4 + 4)
+        plt.imshow(image)
+        plt.imshow(pred_mask_binary, cmap="jet", alpha=0.4)
+        plt.title("Prediction Overlay")
+        plt.axis("off")
+
+    plt.tight_layout()
+    plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 import matplotlib.pyplot as plt
