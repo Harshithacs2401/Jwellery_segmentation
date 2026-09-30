@@ -11,5 +11,5 @@ from train1 import train_model,test_dataset
 # train_model(Dataset_path=r"C:\Users\TITAN\Desktop\jwellery\dataset\datas",
 #               Save_Model= r"C:\Users\TITAN\Desktop\jwellery\project\UNet1")
 
-# train_model(Dataset_path=r"C:\Users\TITAN\Desktop\jwellery\dataset\datas")
-test_dataset(Dataset_path=r"C:\Users\TITAN\Desktop\jwellery\dataset\datas")
+train_model(Dataset_path=r"C:\Users\TITAN\Desktop\jwellery\dataset\datas")
+# test_dataset(Dataset_path=r"C:\Users\TITAN\Desktop\jwellery\dataset\datas")
