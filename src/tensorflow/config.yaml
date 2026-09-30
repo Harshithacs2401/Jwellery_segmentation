@@ -7,7 +7,7 @@ blocks : [[16, 16],[32, 32],[64, 64],[128, 128],[256, 256]]
 bottleneck : [512,512]
 
 ########################## loss function ################################
-optimizer : "SGD"
+optimizer : "Adam"
 
 alpha : 0.25
 gamma : 2.0
@@ -27,7 +27,7 @@ metrics : ['accuracy']
 
 
 ################################ full archtucture ###################
-epochs : 5
+epochs : 50
 Batch : 8
 classes : [background,necklace]
 
